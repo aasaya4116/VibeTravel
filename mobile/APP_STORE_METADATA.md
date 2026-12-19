@@ -46,14 +46,16 @@ family travel,trip planner,itinerary,vacation,kids,travel planning,offline,place
 
 Please focus on the complete trip-day experience:
 
-1. Sign in or create an account and confirm the session persists after relaunching the app.
-2. Create a trip and confirm it appears on Today and Trips.
-3. Open a planned trip, switch between itinerary days, and review family-fit notes.
-4. Start Trip Mode, open directions, then mark a stop complete or skipped.
-5. Open a trip while online, disable the network, relaunch the app, and confirm the recently opened trip remains available.
-6. Share a trip and confirm the private link opens only the intended itinerary information.
-7. Review Privacy, Terms, and Support from Profile.
-8. Test account deletion only with a disposable test account.
+1. From Sign In, choose **Explore without an account** and confirm destinations, place search, descriptions, and Google Maps details work without registration.
+2. Confirm the app asks for an account only when a guest chooses **Sign in to save**.
+3. Sign in or create an account and confirm the session persists after relaunching the app.
+4. Create a trip and confirm it appears on Today and Trips.
+5. Open a planned trip, switch between itinerary days, and review family-fit notes.
+6. Start Trip Mode, open directions, then mark a stop complete or skipped.
+7. Open a trip while online, disable the network, relaunch the app, and confirm the recently opened trip remains available.
+8. Share a trip and confirm the private link opens only the intended itinerary information.
+9. Review Privacy, Terms, and Support from Profile.
+10. Test account deletion only with a disposable test account.
 
 When reporting an issue, include the device model, iOS version, trip name, the action taken, and the result you expected. Never include passwords or booking confirmation codes.
 
@@ -61,7 +63,9 @@ When reporting an issue, include the device model, iOS version, trip name, the a
 
 VibeTravel is an adult-facing family trip planner and is not intended for the Kids Category. Adults may enter limited family information, such as children's first names, ages, dietary needs, sensory needs, and mobility notes, to personalize recommendations.
 
-The app shares its Supabase account and trip data with the VibeTravel web planner. Native users can browse destinations, search verified places, save them to trips, generate personalized itineraries, use offline trip snapshots and Trip Mode, open Maps directions, share plans, and manage their account. A small number of profile-management actions may open the production web experience.
+Registration is not required for discovery. On the first screen, select **Explore without an account**. Guests can browse destinations, change discovery lenses, search verified places, read place descriptions, and open Google Maps details. The app requests sign-in only when a guest chooses **Sign in to save**, because saved places, trips, personalized itineraries, sharing, offline trip data, and cross-device sync are account-based features.
+
+The app shares its Supabase account and trip data with the VibeTravel web planner. Signed-in users can save places to trips, generate personalized itineraries, use offline trip snapshots and Trip Mode, open Maps directions, share plans, and manage their account. A small number of profile-management actions may open the production web experience.
 
 Use the review account below. It contains a populated Family Vibe and at least one multi-day trip with a generated itinerary.
 

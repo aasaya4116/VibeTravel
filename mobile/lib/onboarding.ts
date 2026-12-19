@@ -15,12 +15,14 @@ type UserMetadata = Record<string, unknown> | null | undefined
 export interface MobileRootNavigationInput {
   loading: boolean
   hasSession: boolean
+  isGuest?: boolean
   rootSegment?: string
+  tabSegment?: string
   userMetadata?: UserMetadata
   allowAuthenticatedAuthRoute?: boolean
 }
 
-export type MobileRootNavigationTarget = "/(auth)/sign-in" | "/onboarding" | "/(tabs)" | null
+export type MobileRootNavigationTarget = "/(auth)/sign-in" | "/onboarding" | "/(tabs)" | "/(tabs)/explore" | null
 
 const PUBLIC_ROOT_SEGMENTS = new Set(["privacy", "terms", "support"])
 const ONBOARDING_DRAFT_PREFIX = "vibetravel:mobile:onboarding-draft:v1"
@@ -123,7 +125,9 @@ export function onboardingCompletionMetadata(outcome: MobileOnboardingOutcome = 
 export function getMobileRootNavigationTarget({
   loading,
   hasSession,
+  isGuest = false,
   rootSegment,
+  tabSegment,
   userMetadata,
   allowAuthenticatedAuthRoute = false,
 }: MobileRootNavigationInput): MobileRootNavigationTarget {
@@ -131,10 +135,15 @@ export function getMobileRootNavigationTarget({
 
   const inAuth = rootSegment === "(auth)"
   const inOnboarding = rootSegment === "onboarding"
+  const inExplore = rootSegment === "(tabs)" && tabSegment === "explore"
   const isPublic = Boolean(rootSegment && PUBLIC_ROOT_SEGMENTS.has(rootSegment))
 
   if (!hasSession) {
-    return inAuth || isPublic ? null : "/(auth)/sign-in"
+    if (isPublic) return null
+    // Guests may return to authentication whenever they decide to save or plan.
+    // All non-authenticated app content remains limited to public Explore.
+    if (isGuest) return inAuth || inExplore ? null : "/(tabs)/explore"
+    return inAuth ? null : "/(auth)/sign-in"
   }
 
   if (isPublic) return null

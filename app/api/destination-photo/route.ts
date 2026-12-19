@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createRequestClient } from "@/lib/supabase/request"
 import { isConfigured, searchVerifiedPlaces } from "@/lib/travel-apis/google-places"
 import {
   enforceRateLimit,
@@ -31,15 +30,10 @@ export async function GET(req: NextRequest) {
   const width = clampedDimension(req.nextUrl.searchParams.get("width"), 1200, 1600)
   const height = clampedDimension(req.nextUrl.searchParams.get("height"), 800, 2000)
 
-  const { user } = await createRequestClient(req)
-
-  if (!user) {
-    return new Response("Unauthorized", { status: 401 })
-  }
-
-  const rateLimit = await enforceRateLimit(req, RATE_LIMIT_TIERS.PROVIDER_SEARCH, {
-    userId: user.id,
-  })
+  // Destination imagery is part of the public discovery experience. Guests are
+  // protected by the same IP bucket used by the other paid provider searches;
+  // authenticated callers also inherit that IP limit without exposing user data.
+  const rateLimit = await enforceRateLimit(req, RATE_LIMIT_TIERS.PROVIDER_SEARCH)
   if (!rateLimit.allowed) return rateLimitResponse(rateLimit)
 
   if (!isConfigured()) {
@@ -72,7 +66,7 @@ export async function GET(req: NextRequest) {
   const response = NextResponse.redirect(photoUrl, 307)
   response.headers.set(
     "Cache-Control",
-    "private, max-age=86400, stale-while-revalidate=604800"
+    "public, max-age=86400, stale-while-revalidate=604800"
   )
   for (const [name, value] of Object.entries(rateLimit.headers)) {
     response.headers.set(name, value)

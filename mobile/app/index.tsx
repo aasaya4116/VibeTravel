@@ -4,10 +4,12 @@ import { isOnboardingPending } from "@/lib/onboarding"
 import { useAuth } from "@/providers/auth-provider"
 
 export default function Index() {
-  const { session, loading } = useAuth()
+  const { session, loading, isGuest } = useAuth()
   if (loading) return <LoadingScreen />
   const href = !session
-    ? "/(auth)/sign-in"
+    ? isGuest
+      ? "/(tabs)/explore"
+      : "/(auth)/sign-in"
     : isOnboardingPending(session.user.user_metadata)
       ? "/onboarding"
       : "/(tabs)"

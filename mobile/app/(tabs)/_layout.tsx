@@ -1,8 +1,12 @@
 import { Tabs } from "expo-router"
 import { Ionicons } from "@expo/vector-icons"
 import { colors, typography } from "@/lib/theme"
+import { useAuth } from "@/providers/auth-provider"
 
 export default function TabsLayout() {
+  const { session, isGuest } = useAuth()
+  const guestNavigation = !session && isGuest
+
   return (
     <Tabs
       screenOptions={{
@@ -23,6 +27,7 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: "Today",
+          href: guestNavigation ? null : undefined,
           tabBarIcon: ({ color, size }) => <Ionicons name="compass-outline" color={color} size={size} />,
         }}
       />
@@ -37,6 +42,7 @@ export default function TabsLayout() {
         name="trips"
         options={{
           title: "Trips",
+          href: guestNavigation ? null : undefined,
           tabBarIcon: ({ color, size }) => <Ionicons name="map-outline" color={color} size={size} />,
         }}
       />
@@ -44,6 +50,7 @@ export default function TabsLayout() {
         name="profile"
         options={{
           title: "Profile",
+          href: guestNavigation ? null : undefined,
           tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={color} size={size} />,
         }}
       />
