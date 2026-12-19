@@ -81,6 +81,67 @@ describe("mobile root navigation", () => {
     expect(getMobileRootNavigationTarget({ loading: false, hasSession: false, rootSegment: "support" })).toBeNull()
   })
 
+  it("keeps an explicit guest in Explore without exposing account-only routes", () => {
+    expect(getMobileRootNavigationTarget({
+      loading: false,
+      hasSession: false,
+      isGuest: true,
+    })).toBe("/(tabs)/explore")
+    expect(getMobileRootNavigationTarget({
+      loading: false,
+      hasSession: false,
+      isGuest: true,
+      rootSegment: "(auth)",
+      tabSegment: "sign-in",
+    })).toBeNull()
+    expect(getMobileRootNavigationTarget({
+      loading: false,
+      hasSession: false,
+      isGuest: true,
+      rootSegment: "(tabs)",
+      tabSegment: "explore",
+    })).toBeNull()
+
+    for (const tabSegment of ["index", "trips", "profile"]) {
+      expect(getMobileRootNavigationTarget({
+        loading: false,
+        hasSession: false,
+        isGuest: true,
+        rootSegment: "(tabs)",
+        tabSegment,
+      })).toBe("/(tabs)/explore")
+    }
+
+    for (const rootSegment of ["trips", "onboarding"]) {
+      expect(getMobileRootNavigationTarget({
+        loading: false,
+        hasSession: false,
+        isGuest: true,
+        rootSegment,
+      })).toBe("/(tabs)/explore")
+    }
+
+    for (const rootSegment of ["privacy", "terms", "support"]) {
+      expect(getMobileRootNavigationTarget({
+        loading: false,
+        hasSession: false,
+        isGuest: true,
+        rootSegment,
+      })).toBeNull()
+    }
+  })
+
+  it("does not let stale guest state change authenticated routing", () => {
+    expect(getMobileRootNavigationTarget({
+      loading: false,
+      hasSession: true,
+      isGuest: true,
+      rootSegment: "(tabs)",
+      tabSegment: "profile",
+      userMetadata: { display_name: "Existing traveler" },
+    })).toBeNull()
+  })
+
   it("sends an explicitly pending new user to onboarding", () => {
     expect(getMobileRootNavigationTarget({
       loading: false,

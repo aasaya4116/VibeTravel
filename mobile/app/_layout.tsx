@@ -22,7 +22,7 @@ initializeObservability()
 SplashScreen.preventAutoHideAsync().catch(() => undefined)
 
 function AppNavigator() {
-  const { session, loading } = useAuth()
+  const { session, loading, isGuest } = useAuth()
   const segments = useSegments()
   const router = useRouter()
 
@@ -30,12 +30,14 @@ function AppNavigator() {
     const target = getMobileRootNavigationTarget({
       loading,
       hasSession: Boolean(session),
+      isGuest,
       rootSegment: segments[0],
+      tabSegment: segments[1],
       userMetadata: session?.user.user_metadata,
       allowAuthenticatedAuthRoute: segments.join("/") === "(auth)/reset-password",
     })
     if (target) router.replace(target)
-  }, [loading, router, segments, session])
+  }, [isGuest, loading, router, segments, session])
 
   if (loading) return <LoadingScreen />
 

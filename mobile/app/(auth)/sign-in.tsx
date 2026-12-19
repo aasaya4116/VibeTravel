@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, type Href } from "expo-router"
+import { Link, router, type Href } from "expo-router"
 import {
   KeyboardAvoidingView,
   Platform,
@@ -15,8 +15,10 @@ import { RemoteImageBackground } from "@/components/remote-image"
 import { BrandMark } from "@/components/brand-mark"
 import { colors, radii, shadows, typography } from "@/lib/theme"
 import { hasSupabaseConfiguration, supabase } from "@/lib/supabase"
+import { useAuth } from "@/providers/auth-provider"
 
 export default function SignInScreen() {
+  const { continueAsGuest } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
@@ -33,6 +35,11 @@ export default function SignInScreen() {
     const result = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     if (result.error) setError(result.error.message === "Invalid login credentials" ? "Incorrect email or password." : result.error.message)
     setLoading(false)
+  }
+
+  function exploreAsGuest() {
+    continueAsGuest()
+    router.replace("/(tabs)/explore")
   }
 
   return (
@@ -84,6 +91,10 @@ export default function SignInScreen() {
           />
           {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
           <Button onPress={signIn} loading={loading} disabled={!email || !password}>Sign in</Button>
+          <Button variant="secondary" onPress={exploreAsGuest}>Explore without an account</Button>
+          <Text style={styles.guestNote}>
+            Browse destinations and place details. Sign in only when you&apos;re ready to save a trip.
+          </Text>
             </View>
 
             <Text style={styles.switchText}>
@@ -126,6 +137,7 @@ const styles = StyleSheet.create({
   forgotTarget: { minHeight: 44, justifyContent: "center" },
   input: { minHeight: 50, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radii.medium, paddingHorizontal: 16, color: colors.text, fontSize: 16 },
   error: { color: colors.danger, backgroundColor: colors.dangerSoft, padding: 12, borderRadius: 10, fontSize: 13 },
+  guestNote: { color: colors.textMuted, fontSize: 11, lineHeight: 16, textAlign: "center", paddingHorizontal: 10 },
   switchText: { color: colors.textMuted, textAlign: "center", marginTop: 24, fontSize: 14 },
   link: { color: colors.primary, fontWeight: "800" },
   legalRow: { flexDirection: "row", justifyContent: "center", gap: 10, marginTop: 22 },

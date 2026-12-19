@@ -19,9 +19,6 @@ describe("destination photo proxy", () => {
       }),
       rateLimitResponse: vi.fn(),
     }))
-    vi.doMock("@/lib/supabase/request", () => ({
-      createRequestClient: vi.fn().mockResolvedValue({ user: { id: "user-1" } }),
-    }))
     vi.doMock("@/lib/travel-apis/google-places", () => ({
       isConfigured: () => true,
       searchVerifiedPlaces: vi.fn().mockResolvedValue([
@@ -44,16 +41,18 @@ describe("destination photo proxy", () => {
     expect(response.headers.get("RateLimit-Remaining")).toBe("11")
   })
 
-  it("rejects unauthenticated requests inside the route", async () => {
-    const searchVerifiedPlaces = vi.fn()
-    vi.doMock("@/lib/supabase/request", () => ({
-      createRequestClient: vi.fn().mockResolvedValue({ user: null }),
-    }))
+  it("allows unauthenticated discovery while enforcing the IP rate limit", async () => {
+    const searchVerifiedPlaces = vi.fn().mockResolvedValue([
+      { photoUrl: "/api/place-photo?ref=places%2Fguest%2Fphotos%2F1" },
+    ])
     vi.doMock("@/lib/travel-apis/google-places", () => ({
       isConfigured: () => true,
       searchVerifiedPlaces,
     }))
-    const enforceRateLimit = vi.fn()
+    const enforceRateLimit = vi.fn().mockResolvedValue({
+      allowed: true,
+      headers: { "RateLimit-Remaining": "8" },
+    })
     vi.doMock("@/lib/rate-limit", () => ({
       RATE_LIMIT_TIERS: { PROVIDER_SEARCH: "provider-search" },
       enforceRateLimit,
@@ -65,16 +64,15 @@ describe("destination photo proxy", () => {
       "http://localhost/api/destination-photo?destination=Tokyo"
     ))
 
-    expect(response.status).toBe(401)
-    expect(searchVerifiedPlaces).not.toHaveBeenCalled()
-    expect(enforceRateLimit).not.toHaveBeenCalled()
+    expect(response.status).toBe(307)
+    expect(searchVerifiedPlaces).toHaveBeenCalledTimes(1)
+    expect(enforceRateLimit).toHaveBeenCalledTimes(1)
+    expect(enforceRateLimit.mock.calls[0]?.[2]).toBeUndefined()
+    expect(response.headers.get("cache-control")).toContain("public")
   })
 
   it("stops before the provider when the request exceeds its quota", async () => {
     const searchVerifiedPlaces = vi.fn()
-    vi.doMock("@/lib/supabase/request", () => ({
-      createRequestClient: vi.fn().mockResolvedValue({ user: { id: "user-1" } }),
-    }))
     vi.doMock("@/lib/travel-apis/google-places", () => ({
       isConfigured: () => true,
       searchVerifiedPlaces,

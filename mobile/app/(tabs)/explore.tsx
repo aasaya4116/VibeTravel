@@ -139,12 +139,14 @@ function ResultCard({
   attraction,
   onViewDetails,
   onSave,
+  saveLabel,
   saved,
   saving,
 }: {
   attraction: Attraction
   onViewDetails: () => void
   onSave: () => void
+  saveLabel?: string
   saved: boolean
   saving: boolean
 }) {
@@ -173,7 +175,7 @@ function ResultCard({
         </View>
         <View style={styles.resultActions}>
           <Button onPress={onSave} loading={saving} disabled={saved} variant={saved ? "secondary" : "primary"} style={[styles.saveButton, saved && styles.savedButton]}>
-            {saved ? "Added to trip ✓" : "Add to trip"}
+            {saved ? "Added to trip ✓" : saveLabel ?? "Add to trip"}
           </Button>
           <Button
             onPress={onViewDetails}
@@ -800,6 +802,18 @@ export default function ExploreScreen() {
   }
 
   function beginSave(attraction: Attraction) {
+    if (!user) {
+      Alert.alert(
+        "Save this place to a trip",
+        "Create a free account or sign in to keep places and build itineraries across devices. You can keep browsing without an account.",
+        [
+          { text: "Not now", style: "cancel" },
+          { text: "Sign in", onPress: () => router.push("/(auth)/sign-in") },
+          { text: "Create account", onPress: () => router.push("/(auth)/sign-up") },
+        ]
+      )
+      return
+    }
     if (params.tripId) {
       const trip = scopedTrip ?? data?.trips.find((item) => item.id === params.tripId)
       if (trip) void saveToTripWithAttraction(trip, attraction)
@@ -961,8 +975,29 @@ export default function ExploreScreen() {
             <Eyebrow>Explore by feeling</Eyebrow>
             <Text style={styles.title}>Find your next place.</Text>
           </View>
-          <View style={styles.sparkle}><Ionicons name="sparkles" size={19} color={colors.primary} /></View>
+          {!user ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Sign in to save trips"
+              onPress={() => router.push("/(auth)/sign-in")}
+              style={({ pressed }) => [styles.guestSignIn, pressed && styles.pressed]}
+            >
+              <Text style={styles.guestSignInText}>Sign in</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.sparkle}><Ionicons name="sparkles" size={19} color={colors.primary} /></View>
+          )}
         </View>
+
+        {!user ? (
+          <View style={styles.guestNotice}>
+            <View style={styles.guestNoticeIcon}><Ionicons name="compass-outline" size={17} color={colors.primary} /></View>
+            <View style={styles.guestNoticeCopy}>
+              <Text style={styles.guestNoticeTitle}>Exploring as a guest</Text>
+              <Text style={styles.guestNoticeBody}>Browse destinations, search places, and open verified details. Sign in only when you want to save.</Text>
+            </View>
+          </View>
+        ) : null}
 
         {scopedTrip ? (
           <Pressable onPress={() => router.push({ pathname: "/trips/[id]", params: { id: scopedTrip.id } })} style={({ pressed }) => [styles.tripContext, pressed && styles.pressed]}>
@@ -1055,7 +1090,7 @@ export default function ExploreScreen() {
         <DiscoveryCanvas destination={selected} lens={lens} searching={searching} onExplore={() => void searchPlaces()} accessToken={session?.access_token} />
 
         <View style={styles.fitCard}>
-          <Text style={styles.fitLabel}>WHY IT FITS YOUR FAMILY</Text>
+          <Text style={styles.fitLabel}>{user ? "WHY IT FITS YOUR FAMILY" : "WHY IT STANDS OUT"}</Text>
           <Text style={styles.fitReason}>{selected.familyFitReason}</Text>
           <View style={styles.tags}>{selected.tags.map((tag) => <Text key={tag} style={styles.tag}>{tag}</Text>)}</View>
         </View>
@@ -1144,6 +1179,7 @@ export default function ExploreScreen() {
                   attraction={attraction}
                   onViewDetails={() => void viewPlaceDetails(attraction)}
                   onSave={() => beginSave(attraction)}
+                  saveLabel={!user ? "Sign in to save" : undefined}
                   saved={params.tripId ? savedAttractionNames.has(normalizedName) : recentlySavedNames.has(normalizedName)}
                   saving={savingName === normalizedName}
                 />
@@ -1481,6 +1517,13 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { color: colors.text, fontSize: 34, lineHeight: 39, fontFamily: typography.serif, fontWeight: "700", marginTop: 4 },
   sparkle: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
+  guestSignIn: { minHeight: 44, justifyContent: "center", borderBottomWidth: 1, borderBottomColor: colors.primary, paddingHorizontal: 2 },
+  guestSignInText: { color: colors.primaryDark, fontSize: 12, fontWeight: "800" },
+  guestNotice: { marginHorizontal: 18, paddingVertical: 14, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border, flexDirection: "row", alignItems: "flex-start", gap: 11 },
+  guestNoticeIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
+  guestNoticeCopy: { flex: 1 },
+  guestNoticeTitle: { color: colors.text, fontSize: 13, fontWeight: "800" },
+  guestNoticeBody: { color: colors.textMuted, fontSize: 11, lineHeight: 17, marginTop: 3 },
   tripContext: { marginHorizontal: 18, paddingVertical: 15, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border, flexDirection: "row", alignItems: "center", gap: 12 },
   tripContextIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primarySoft, alignItems: "center", justifyContent: "center" },
   tripContextCopy: { flex: 1 },
